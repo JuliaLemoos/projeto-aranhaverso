@@ -9,16 +9,11 @@ public abstract class Personagem {
     private TipoPersonagem tipo;
     private Universo universo;
 
-    public Personagem(String nome, String codinome, Integer idade, String habilidadeEspecial, TipoPersonagem tipo, Universo universo) {
-        this.nome = nome;
-        this.codinome = codinome;
-        this.idade = idade;
-        this.habilidadeEspecial = habilidadeEspecial;
-        this.tipo = tipo;
-        this.universo = universo;
+    protected Personagem(String nome, String codinome, Integer idade, String habilidadeEspecial, TipoPersonagem tipo, Universo universo) {
+        this(null, nome, codinome, idade, habilidadeEspecial, tipo, universo);
     }
 
-    public Personagem(Integer id, String nome, String codinome, Integer idade, String habilidadeEspecial, TipoPersonagem tipo, Universo universo) {
+    protected Personagem(Integer id, String nome, String codinome, Integer idade, String habilidadeEspecial, TipoPersonagem tipo, Universo universo) {
         this.id = id;
         this.nome = nome;
         this.codinome = codinome;
@@ -30,7 +25,7 @@ public abstract class Personagem {
 
     public abstract void exibirInformacoes();
 
-    public int getId() {
+    public Integer getId() {
         return id;
     }
 
@@ -54,7 +49,7 @@ public abstract class Personagem {
         this.codinome = codinome;
     }
 
-    public int getIdade() {
+    public Integer getIdade() {
         return idade;
     }
 
@@ -74,7 +69,7 @@ public abstract class Personagem {
         return tipo;
     }
 
-    public void setTipo(TipoPersonagem tipo) {
+    protected void setTipo(TipoPersonagem tipo) {
         this.tipo = tipo;
     }
 

@@ -4,7 +4,7 @@ public class Vilao extends Personagem {
     private NivelAmeaca nivelAmeaca;
     private String objetivo;
 
-    public Vilao(String nome, String codinome, Integer idade, String habilidadeEspecial, TipoPersonagem tipo, Universo universo, NivelAmeaca nivelAmeaca, String objetivo) {
+    public Vilao(String nome, String codinome, Integer idade, String habilidadeEspecial, Universo universo, NivelAmeaca nivelAmeaca, String objetivo) {
         super(nome, codinome, idade, habilidadeEspecial, tipo, universo);
         this.nivelAmeaca = nivelAmeaca;
         this.objetivo = objetivo;
