@@ -5,6 +5,4 @@ public enum NivelAmeaca {
     MEDIO,
     ALTO,
     CRITICO;
-
-    
 }
