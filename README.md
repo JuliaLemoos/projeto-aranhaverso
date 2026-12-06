@@ -20,7 +20,7 @@ suas classes, atributos, métodos e relacionamentos.
 
 ## Tecnologias
 
-- Java 25
+- Java 21
 - Maven
 - MySQL
 - JDBC
