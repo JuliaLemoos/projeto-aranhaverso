@@ -3,8 +3,8 @@ package sptech.example;
 public class HeroiAranha extends Personagem {
     private String equipe;
 
-    public HeroiAranha(String nome, String codinome, Integer idade, String habilidadeEspecial, TipoPersonagem tipo, Universo universo, String equipe) {
-        super(nome, codinome, idade, habilidadeEspecial, tipo, universo);
+    public HeroiAranha(String nome, String codinome, Integer idade, String habilidadeEspecial, Universo universo, String equipe) {
+        super(nome, codinome, idade, habilidadeEspecial, TipoPersonagem.HEROI, universo);
         this.equipe = equipe;
     }
 
