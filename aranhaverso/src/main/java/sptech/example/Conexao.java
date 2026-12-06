@@ -5,18 +5,16 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class Conexao {
-    private static final String URL_PADRAO = "jdbc:mysql://localhost:3306/aranhaverso?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+    private static final String URL = "jdbc:mysql://localhost:3306/aranhaverso?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
 
     public static Connection conectar() throws SQLException {
-        String url = valorOuPadrao("DB_URL", URL_PADRAO);
-        String usuario = valorOuPadrao("DB_USER", "root");
+        String usuario = System.getenv("DB_USER");
         String senha = System.getenv("DB_PASSWORD");
-        if (senha == null) senha = "";
-        return DriverManager.getConnection(url, usuario, senha);
-    }
 
-    private static String valorOuPadrao(String variavel, String padrao) {
-        String valor = System.getenv(variavel);
-        return valor == null || valor.isBlank() ? padrao : valor;
+        if (senha == null) {
+            senha = "";
+        }
+
+        return DriverManager.getConnection(URL, usuario, senha);
     }
 }
