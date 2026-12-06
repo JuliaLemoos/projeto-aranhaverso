@@ -12,8 +12,11 @@ public class PersonagemDAO {
         try (Connection conexao = Conexao.conectar(); PreparedStatement comando = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             preencherComando(comando, personagem);
             comando.executeUpdate();
+
             try (ResultSet resultado = comando.getGeneratedKeys()) {
-                if (resultado.next()) personagem.setId(resultado.getInt(1));
+                if (resultado.next()) {
+                    personagem.setId(resultado.getInt(1));
+                }
             }
         }
     }
@@ -40,7 +43,10 @@ public class PersonagemDAO {
         try (Connection conexao = Conexao.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
             preencherComando(comando, personagem);
             comando.setInt(10, personagem.getId());
-            if (comando.executeUpdate() == 0) throw new SQLException("Personagem não encontrado.");
+
+            if (comando.executeUpdate() == 0) {
+                throw new SQLException("Personagem não encontrado.");
+            }
         }
     }
 
@@ -48,7 +54,9 @@ public class PersonagemDAO {
         String sql = "DELETE FROM personagem WHERE id = ?";
         try (Connection conexao = Conexao.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
             comando.setInt(1, id);
-            if (comando.executeUpdate() == 0) throw new SQLException("Personagem não encontrado.");
+            if (comando.executeUpdate() == 0) {
+                throw new SQLException("Personagem não encontrado.");
+            }
         }
     }
 
@@ -76,33 +84,44 @@ public class PersonagemDAO {
     private List<Personagem> consultar(String sql, Object parametro) throws SQLException {
         List<Personagem> personagens = new ArrayList<>();
         try (Connection conexao = Conexao.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
-            if (parametro instanceof String texto) comando.setString(1, texto);
-            else if (parametro instanceof Integer numero) comando.setInt(1, numero);
+            if (parametro instanceof String texto) {
+                comando.setString(1, texto);
+            } else if (parametro instanceof Integer numero) {
+                comando.setInt(1, numero);
+            }
 
             try (ResultSet resultado = comando.executeQuery()) {
-                while (resultado.next()) personagens.add(mapearPersonagem(resultado));
+                while (resultado.next()) {
+                    personagens.add(mapearPersonagem(resultado));
+                }
             }
         }
         return personagens;
     }
 
     private Personagem mapearPersonagem(ResultSet resultado) throws SQLException {
-        int universoId = resultado.getInt("universo_id");
+        Integer universoId = resultado.getInt("universo_id");
         Universo universo = universoDAO.buscarPorId(universoId);
-        if (universo == null) throw new SQLException("O universo do personagem não foi encontrado.");
+        if (universo == null) {
+            throw new SQLException("O universo do personagem não foi encontrado.");
+        }
 
-        int id = resultado.getInt("id");
+        Integer id = resultado.getInt("id");
         String nome = resultado.getString("nome");
         String codinome = resultado.getString("codinome");
-        int idade = resultado.getInt("idade");
+        Integer idade = resultado.getInt("idade");
         String habilidade = resultado.getString("habilidade_especial");
+
         TipoPersonagem tipo = TipoPersonagem.valueOf(resultado.getString("tipo"));
 
         if (tipo == TipoPersonagem.HEROI) {
             return new HeroiAranha(id, nome, codinome, idade, habilidade, universo, resultado.getString("equipe"));
-        }
+        } else {
+            NivelAmeaca nivel = NivelAmeaca.valueOf(
+                    resultado.getString("nivel_ameaca")
+            );
 
-        NivelAmeaca nivel = NivelAmeaca.valueOf(resultado.getString("nivel_ameaca"));
-        return new Vilao(id, nome, codinome, idade, universo, nivel, resultado.getString("objetivo"));
+            return new Vilao(id, nome, codinome, idade, habilidade, universo, nivel, resultado.getString("objetivo"));
+        }
     }
 }
