@@ -8,7 +8,9 @@ public class PersonagemDAO {
     private final UniversoDAO universoDAO = new UniversoDAO();
 
     public void cadastrar(Personagem personagem) throws SQLException {
-        String sql = "INSERT INTO personagem (nome, codinome, idade, habilidade_especial, tipo, equipe, nivel_ameaca, objetivo, universo_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        validarVilao(personagem);
+
+        String sql = "INSERT INTO personagem (nome, codinome, idade, habilidade_especial, tipo, equipe, nivel_ameaca, objetivo, universo_id, heroi_rival_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conexao = Conexao.conectar(); PreparedStatement comando = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             preencherComando(comando, personagem);
             comando.executeUpdate();
@@ -38,7 +40,17 @@ public class PersonagemDAO {
         return consultar("SELECT * FROM personagem WHERE universo_id = ? ORDER BY id", universoId);
     }
 
+    public List<Personagem> listarHerois() throws SQLException {
+        return consultar("SELECT * FROM personagem WHERE tipo = 'HEROI' ORDER BY nome", null);
+    }
+
+    public List<Personagem> listarViloesPorHeroi(int heroiId) throws SQLException {
+        return consultar("SELECT * FROM personagem WHERE tipo = 'VILAO' AND heroi_rival_id = ? ORDER BY nome", heroiId);
+    }
+
     public void atualizar(Personagem personagem) throws SQLException {
+        validarVilao(personagem);
+
         String sql = "UPDATE personagem SET nome = ?, codinome = ?, idade = ?, habilidade_especial = ?, tipo = ?, equipe = ?, nivel_ameaca = ?, objetivo = ?, universo_id = ? WHERE id = ?";
         try (Connection conexao = Conexao.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
             preencherComando(comando, personagem);
@@ -60,6 +72,26 @@ public class PersonagemDAO {
         }
     }
 
+    private void validarVilao(Personagem personagem) throws SQLException {
+        if (personagem instanceof Vilao vilao) {
+            HeroiAranha heroi = vilao.getHeroiRival();
+
+            if (heroi == null || heroi.getId() == null) {
+                throw new SQLException("Todo vilão precisa ter um herói rival cadastrado.");
+            }
+
+            if (!heroi.getUniverso().getId().equals(personagem.getUniverso().getId())) {
+                throw new SQLException("O herói rival e o vilão devem pertencer ao mesmo universo.");
+            }
+
+            Personagem heroiCadastrado = buscarPorId(heroi.getId());
+
+            if (!(heroiCadastrado instanceof HeroiAranha)) {
+                throw new SQLException("O herói rival selecionado não é válido.");
+            }
+        }
+    }
+
     private void preencherComando(PreparedStatement comando, Personagem personagem) throws SQLException {
         comando.setString(1, personagem.getNome());
         comando.setString(2, personagem.getCodinome());
@@ -71,10 +103,12 @@ public class PersonagemDAO {
             comando.setString(6, heroi.getEquipe());
             comando.setNull(7, Types.VARCHAR);
             comando.setNull(8, Types.VARCHAR);
+            comando.setNull(10, Types.INTEGER);
         } else if (personagem instanceof Vilao vilao) {
             comando.setNull(6, Types.VARCHAR);
             comando.setString(7, vilao.getNivelAmeaca().name());
             comando.setString(8, vilao.getObjetivo());
+            comando.setInt(10, vilao.getHeroiRival().getId());
         } else {
             throw new SQLException("Tipo de personagem não reconhecido.");
         }
@@ -116,12 +150,39 @@ public class PersonagemDAO {
 
         if (tipo == TipoPersonagem.HEROI) {
             return new HeroiAranha(id, nome, codinome, idade, habilidade, universo, resultado.getString("equipe"));
-        } else {
-            NivelAmeaca nivel = NivelAmeaca.valueOf(
-                    resultado.getString("nivel_ameaca")
-            );
+        }
 
-            return new Vilao(id, nome, codinome, idade, habilidade, universo, nivel, resultado.getString("objetivo"));
+        NivelAmeaca nivel = NivelAmeaca.valueOf(resultado.getString("nivel_ameaca"));
+
+        int heroiRivalId = resultado.getInt("heroi_rival_id");
+        HeroiAranha heroiRival = null;
+
+        if (!resultado.wasNull()) {
+            Personagem rival = buscarHeroiSemRelacionamento(heroiRivalId);
+
+            if (rival instanceof HeroiAranha heroi) {
+                heroiRival = heroi;
+            }
+        }
+
+        return new Vilao(id, nome, codinome, idade, habilidade, universo, nivel, resultado.getString("objetivo"), heroiRival);
+    }
+
+    private Personagem buscarHeroiSemRelacionamento(int id) throws SQLException {
+        String sql = "SELECT * FROM personagem WHERE id = ? AND tipo = 'HEROI'";
+
+        try (Connection conexao = Conexao.conectar(); PreparedStatement comando = conexao.prepareStatement(sql)) {
+            comando.setInt(1, id);
+
+            try (ResultSet resultado = comando.executeQuery()) {
+                if (!resultado.next()) {
+                    return null;
+                }
+
+                Universo universo = universoDAO.buscarPorId(resultado.getInt("universo_id"));
+
+                return new HeroiAranha(resultado.getInt("id"), resultado.getString("nome"), resultado.getString("codinome"), resultado.getInt("idade"), resultado.getString("habilidade_especial"), universo, resultado.getString("equipe"));
+            }
         }
     }
 }
