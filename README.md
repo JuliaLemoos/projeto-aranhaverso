@@ -1,4 +1,4 @@
-# Aranhaverso
+# Aranhaverso 🕷️
 
 Sistema de gerenciamento de universos, heróis-aranha e vilões desenvolvido para meu projeto individual na linguagem Java da faculdade.
 
